@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h2 class="fw-bold mb-4 text-center">📊 Fitness Dashboard</h2>
+
+<div class="row text-center mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card bg-primary text-white shadow-sm rounded-3">
+            <div class="card-body">
+                <h5>Total Activities</h5>
+                <h3>@ViewBag.TotalActivities</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card bg-success text-white shadow-sm rounded-3">
+            <div class="card-body">
+                <h5>Total Duration (mins)</h5>
+                <h3>@ViewBag.TotalDuration</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="text-center mb-4">
+    <h4 class="mb-3">Activities by Category (Male vs Female)</h4>
+    <div class="d-flex justify-content-center">
+        <div style="width: 350px; height: 350px;">
+            <canvas id="genderChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<hr />
+
+@if (ViewBag.Recent != null)
+{
+    <h4 class="text-center mb-3">Recent Activities</h4>
+    <table class="table table-striped text-center shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Age</th>
+                <th>Duration (min)</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var activity in ViewBag.Recent)
+        {
+            <tr>
+                <td>@activity.Name</td>
+                <td>@activity.Category</td>
+                <td>@activity.Age</td>
+                <td>@activity.Duration</td>
+                <td>@activity.Date.ToShortDateString()</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        async function loadChart() {
+            const response = await fetch('/Dashboard/GenderStats');
+            const data = await response.json();
+
+            const ctx = document.getElementById('genderChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(x => x.category),
+                    datasets: [{
+                        label: 'Number of Activities',
+                        data: data.map(x => x.count),
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.7)',  // Male
+                            'rgba(255, 99, 132, 0.7)'   // Female
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Male vs Female Activities',
+                            font: {
+                                size: 16
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        loadChart();
+    </script>
+}

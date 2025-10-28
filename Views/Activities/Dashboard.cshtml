@@ -1,0 +1,87 @@
+@model IEnumerable<_fitnesstrackerApp441.Models.Activity>
+@{
+    ViewData["Title"] = "Dashboard";
+    var totalActivities = Model.Count();
+    var totalDuration = Model.Sum(a => a.Duration);
+    var averageDuration = Model.Any() ? Model.Average(a => a.Duration) : 0;
+}
+
+<h2 class="fw-bold mb-4 text-center">Activity Dashboard</h2>
+
+<div class="row text-center mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h5>Total Activities</h5>
+            <h3>@totalActivities</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h5>Total Duration (mins)</h5>
+            <h3>@totalDuration</h3>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h5>Average Duration (mins)</h5>
+            <h3>@Math.Round(averageDuration, 2)</h3>
+        </div>
+    </div>
+</div>
+
+<hr />
+
+<h4 class="text-center mb-3">Category Summary</h4>
+<table class="table table-striped shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Category</th>
+            <th>Count</th>
+            <th>Total Duration</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var group in Model.GroupBy(a => a.Category))
+        {
+            <tr>
+                <td>@group.Key</td>
+                <td>@group.Count()</td>
+                <td>@group.Sum(a => a.Duration)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<h4 class="text-center mb-3">Duration by Category (Chart)</h4>
+<canvas id="activityChart" width="400" height="150"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Safely serialize C# data for JS
+        const labels = JSON.parse('@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(a => a.Category).Distinct()))');
+        const data = JSON.parse('@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GroupBy(a => a.Category).Select(g => g.Sum(a => a.Duration))))');
+
+        const ctx = document.getElementById('activityChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Duration (mins)',
+                    data: data,
+                    borderWidth: 1,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)'
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+}

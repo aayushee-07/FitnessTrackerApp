@@ -1,0 +1,66 @@
+@model IEnumerable<_fitnesstrackerApp441.Models.Activity>
+
+@{
+    ViewData["Title"] = "Your Activities";
+}
+
+<h2 class="fw-bold mb-4 text-center">Your Activities</h2>
+
+<!-- Search + Filter + Add in One Row -->
+<form method="get" asp-action="Index" class="row justify-content-center align-items-center mb-4 g-2">
+
+    <div class="col-md-3">
+        <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search by name..." />
+    </div>
+
+    <div class="col-md-3">
+        <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            <option value="Male" selected="@(ViewData["CurrentCategory"] as string == "Male")">Male</option>
+            <option value="Female" selected="@(ViewData["CurrentCategory"] as string == "Female")">Female</option>
+        </select>
+    </div>
+
+    <div class="col-md-2 text-center">
+        <button type="submit" class="btn btn-success w-100">Filter</button>
+    </div>
+
+    <div class="col-md-2 text-center">
+        <a asp-action="Index" class="btn btn-secondary w-100">Reset</a>
+    </div>
+
+    <div class="col-md-2 text-center">
+        <a asp-action="Create" class="btn btn-primary w-100">Add Activity</a>
+    </div>
+</form>
+
+<!-- Activities Table -->
+<table class="table table-striped shadow-sm text-center align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Age</th>
+            <th>Duration (min)</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Category</td>
+                <td>@item.Age</td>
+                <td>@item.Duration</td>
+                <td>@item.Date.ToShortDateString()</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white">View</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,55 @@
+@model _fitnesstrackerApp441.Models.Activity
+
+@{
+    ViewData["Title"] = "Add Activity";
+}
+
+<h2 class="fw-bold mb-4 text-center">Add New Activity</h2>
+
+<form asp-action="Create" method="post" class="shadow p-4 rounded bg-light">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Activity Name</label>
+        <input asp-for="Name" class="form-control" placeholder="Enter activity name" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <!-- ✅ Category Dropdown (Only Male/Female) -->
+    <div class="mb-3">
+        <label asp-for="Category" class="form-label">Category</label>
+        <select asp-for="Category" class="form-select">
+            <option value="">-- Select Category --</option>
+            <option>Male</option>
+            <option>Female</option>
+        </select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+
+    <!-- ✅ Added Age Field -->
+    <div class="mb-3">
+        <label asp-for="Age" class="form-label">Age</label>
+        <input asp-for="Age" class="form-control" type="number" placeholder="Enter your age" min="1" max="120" />
+        <span asp-validation-for="Age" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Duration" class="form-label">Duration (minutes)</label>
+        <input asp-for="Duration" class="form-control" type="number" placeholder="Enter duration" />
+        <span asp-validation-for="Duration" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label">Date</label>
+        <input asp-for="Date" class="form-control" type="date" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Save Activity</button>
+</form>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

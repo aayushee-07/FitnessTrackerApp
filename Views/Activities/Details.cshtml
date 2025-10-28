@@ -1,0 +1,13 @@
+@model _fitnesstrackerApp441.Models.Activity
+
+<h2 class="fw-bold mb-4">Activity Details</h2>
+
+<div class="card p-4 shadow-sm">
+    <p><strong>Name:</strong> @Model.Name</p>
+    <p><strong>Category:</strong> @Model.Category</p>
+    <p><strong>Duration:</strong> @Model.Duration minutes</p>
+    <p><strong>Age:</strong> @Model.Age</p>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning mt-3">Edit</a>
+<a asp-action="Index" class="btn btn-secondary mt-3 ms-2">Back</a>
